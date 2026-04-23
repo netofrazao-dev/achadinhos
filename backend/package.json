@@ -1,0 +1,22 @@
+{
+  "name": "achadinhos-pro-autoimport",
+  "version": "1.0.0",
+  "description": "Script de importação automática de promoções do Mercado Livre para o Achadinhos Pro",
+  "main": "autoImport.js",
+  "type": "module",   
+
+  "scripts": {
+    "import":       "node autoImport.js",
+    "import:dry":   "node autoImport.js --dry-run",
+    "import:debug": "DEBUG=1 node autoImport.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.0.0",
+    "dotenv": "^16.0.0"
+  },
+  "keywords": ["mercadolivre", "supabase", "promoções", "achadinhos"],
+  "license": "MIT"
+}

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Achadinhos Pro — Melhores Ofertas do Brasil 🔥</title>
+
+  <!-- SEO -->
+  <meta name="description" content="Os melhores achadinhos e promoções do Brasil. Descontos incríveis em eletrônicos, casa, moda e muito mais. Novas ofertas todo dia!" />
+  <meta name="keywords" content="achadinhos, promoções, descontos, ofertas, cupom, barato" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph -->
+  <meta property="og:type"        content="website" />
+  <meta property="og:title"       content="Achadinhos Pro — Melhores Ofertas do Brasil 🔥" />
+  <meta property="og:description" content="Promoções imperdíveis selecionadas especialmente para você." />
+  <meta property="og:url"         content="https://achadinhospro.com.br" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card"        content="summary_large_image" />
+  <meta name="twitter:title"       content="Achadinhos Pro 🔥" />
+  <meta name="twitter:description" content="Melhores promoções do Brasil em um só lugar." />
+
+  <!-- Favicon emoji -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>" />
+
+  <!-- Supabase (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ── Topbar ticker ─────────────────────────────────────────── -->
+<div id="topbar" aria-label="Anúncio de promoções">
+  <span class="ticker-text">
+    🔥 OFERTAS RELÂMPAGO EM ANDAMENTO &nbsp;·&nbsp;
+    💥 ATÉ 70% OFF EM ELETRÔNICOS &nbsp;·&nbsp;
+    🛒 FRETE GRÁTIS EM MILHARES DE PRODUTOS &nbsp;·&nbsp;
+    ⚡ NOVAS OFERTAS TODA HORA &nbsp;·&nbsp;
+    🎯 ACHADINHOS PRO — SEU CAÇADOR DE PROMOÇÕES
+  </span>
+</div>
+
+<!-- ── Header ────────────────────────────────────────────────── -->
+<header id="header" role="banner">
+  <div class="header-inner">
+    <a href="/" class="logo" aria-label="Achadinhos Pro">
+      <div class="logo-icon" aria-hidden="true">🔥</div>
+      Achadinhos<span>Pro</span>
+    </a>
+
+    <div class="search-wrap" role="search">
+      <input
+        type="search"
+        id="search-input"
+        placeholder="Buscar produto, marca, categoria..."
+        autocomplete="off"
+        aria-label="Buscar produtos"
+      />
+      <span class="search-icon" aria-hidden="true">🔍</span>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-icon" id="theme-toggle" title="Alternar tema" aria-label="Alternar modo escuro/claro">
+        <span class="icon">☀️</span>
+      </button>
+
+      <button class="btn-icon" id="fav-btn" title="Favoritos" aria-label="Ver favoritos">
+        ❤️
+        <span class="fav-count" id="fav-count" aria-live="polite">0</span>
+      </button>
+
+      <a href="admin/" class="btn-icon" title="Área admin" aria-label="Acessar painel administrativo">
+        ⚙️
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ── Hero ──────────────────────────────────────────────────── -->
+<section id="hero" aria-label="Destaque">
+  <div class="hero-inner">
+    <div class="hero-badge">🔥 Ao vivo agora</div>
+    <h1>As Melhores<br>Ofertas do Brasil</h1>
+    <p>Promoções reais, selecionadas por algoritmos e curadoria humana. Economize todo dia.</p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <strong data-count="1240" id="stat-total">0</strong>
+        <span>Ofertas Ativas</span>
+      </div>
+      <div class="hero-stat">
+        <strong data-count="58" data-float="false">0</strong>
+        <span>% Desc. Médio</span>
+      </div>
+      <div class="hero-stat">
+        <strong data-count="32000">0</strong>
+        <span>Economizados R$</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Categories ────────────────────────────────────────────── -->
+<nav id="categories" aria-label="Categorias">
+  <div class="cats-inner">
+    <button class="cat-pill active" data-cat="all">
+      <span class="cat-emoji">🛒</span> Todos
+    </button>
+    <button class="cat-pill" data-cat="featured">
+      <span class="cat-emoji">⭐</span> Destaque
+    </button>
+    <button class="cat-pill" data-cat="hot">
+      <span class="cat-emoji">🔥</span> Mais Quentes
+    </button>
+    <button class="cat-pill" data-cat="manual">
+      <span class="cat-emoji">✍️</span> Curados
+    </button>
+    <button class="cat-pill" data-cat="expired">
+      <span class="cat-emoji">⏰</span> Expirados
+    </button>
+  </div>
+</nav>
+
+<!-- ── Filters bar ───────────────────────────────────────────── -->
+<div id="filters-bar" role="toolbar" aria-label="Ordenar e filtrar">
+  <span class="filter-label">Ordenar:</span>
+  <div class="filter-group">
+    <button class="filter-btn active" data-sort="featured">⭐ Destaque</button>
+    <button class="filter-btn" data-sort="discount">🏷️ Maior desconto</button>
+    <button class="filter-btn" data-sort="price_asc">💰 Menor preço</button>
+    <button class="filter-btn" data-sort="newest">🆕 Mais recentes</button>
+    <button class="filter-btn" data-sort="popular">👆 Mais clicados</button>
+  </div>
+
+  <select id="sort-select" class="sort-select" aria-label="Ordenação">
+    <option value="featured">⭐ Destaque</option>
+    <option value="discount">🏷️ Maior desconto</option>
+    <option value="price_asc">💰 Menor preço</option>
+    <option value="price_desc">💸 Maior preço</option>
+    <option value="newest">🆕 Mais recentes</option>
+    <option value="popular">👆 Mais clicados</option>
+  </select>
+
+  <span class="results-count" id="results-count" aria-live="polite">
+    Carregando...
+  </span>
+</div>
+
+<!-- ── Section header ───────────────────────────────────────── -->
+<div class="section-hdr" aria-hidden="true">
+  <h2>🔥 Todas as Ofertas</h2>
+  <div class="line"></div>
+  <span class="see-all" onclick="window.scrollTo({top:0,behavior:'smooth'})">Voltar ao topo ↑</span>
+</div>
+
+<!-- ── Products grid ─────────────────────────────────────────── -->
+<main id="products-grid" role="main" aria-label="Lista de produtos em promoção">
+  <!-- Preenchido dinamicamente pelo app.js -->
+</main>
+
+<!-- ── Favorites panel ───────────────────────────────────────── -->
+<aside id="fav-panel" role="complementary" aria-label="Produtos favoritos">
+  <div class="fav-panel-hdr">
+    <h3>❤️ Seus Favoritos</h3>
+    <button class="btn-icon" id="fav-close" aria-label="Fechar painel de favoritos">✕</button>
+  </div>
+  <div id="fav-list">
+    <div class="fav-empty">
+      <p>💔</p>
+      <p>Nenhum favorito ainda</p>
+      <p style="font-size:.78rem;margin-top:4px">Clique no ❤️ para salvar ofertas</p>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Overlay ───────────────────────────────────────────────── -->
+<div id="overlay" aria-hidden="true"></div>
+
+<!-- ── Share modal ───────────────────────────────────────────── -->
+<div id="share-modal" role="dialog" aria-modal="true" aria-label="Compartilhar oferta">
+  <div class="share-box">
+    <h3>↗️ Compartilhar Oferta</h3>
+    <div class="share-grid">
+      <button class="share-btn whatsapp" onclick="shareProduct('whatsapp')">
+        <span>💬</span> WhatsApp
+      </button>
+      <button class="share-btn telegram" onclick="shareProduct('telegram')">
+        <span>✈️</span> Telegram
+      </button>
+      <button class="share-btn twitter" onclick="shareProduct('twitter')">
+        <span>🐦</span> Twitter
+      </button>
+      <button class="share-btn copy" onclick="shareProduct('copy')">
+        <span>📋</span> Copiar link
+      </button>
+    </div>
+    <button class="share-close" onclick="closeShare()">Cancelar</button>
+  </div>
+</div>
+
+<!-- ── Notification container ─────────────────────────────────── -->
+<div id="notifications" role="status" aria-live="polite"></div>
+
+<!-- ── Back to top ───────────────────────────────────────────── -->
+<button id="back-top" title="Voltar ao topo" aria-label="Voltar ao topo da página">↑</button>
+
+<!-- ── Footer ────────────────────────────────────────────────── -->
+<footer id="footer" role="contentinfo">
+  <div class="footer-inner">
+    <div class="footer-logo">Achadinhos<span>Pro</span> 🔥</div>
+    <p class="footer-text">Curadoria inteligente das melhores promoções do Brasil.<br>
+      Economize tempo e dinheiro todo dia.</p>
+    <div class="footer-links">
+      <a href="#">Sobre</a>
+      <a href="#">Política de Privacidade</a>
+      <a href="#">Termos de Uso</a>
+      <a href="admin/">Admin</a>
+      <a href="#">Contato</a>
+    </div>
+    <p style="margin-top:14px;font-size:.72rem;color:var(--c-text-muted)">
+      © 2025 AchadinhoPro · Feito com ❤️ no Brasil ·
+      <em>Este site pode conter links de afiliados</em>
+    </p>
+  </div>
+</footer>
+
+<!-- ── Scripts ───────────────────────────────────────────────── -->
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>

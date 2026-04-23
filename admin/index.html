@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Achadinhos Pro</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>" />
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-icon">🔥</div>
+      Achadinhos<span>Pro</span>
+    </div>
+    <p class="login-sub">Painel Administrativo</p>
+
+    <div id="login-error" class="login-error" role="alert"></div>
+
+    <form onsubmit="handleLogin(event)" novalidate>
+      <div class="form-group">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" placeholder="admin@exemplo.com"
+               required autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label for="login-password">Senha</label>
+        <input type="password" id="login-password" placeholder="••••••••"
+               required autocomplete="current-password" minlength="4" />
+      </div>
+      <button class="btn-primary" id="login-btn" type="submit">
+        🔐 Entrar no Painel
+      </button>
+    </form>
+
+    <p class="login-hint">
+      🔒 Acesso restrito a administradores
+    </p>
+    <p style="margin-top:8px;font-size:.75rem;text-align:center;color:var(--c-text-muted)">
+      <em>Modo demo: qualquer email + senha (min. 4 chars)</em>
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     ADMIN APP
+══════════════════════════════════════ -->
+<div id="admin-app">
+
+  <!-- Mobile menu toggle -->
+  <button id="menu-toggle" onclick="toggleSidebar()" aria-label="Abrir menu">☰</button>
+
+  <!-- ── Sidebar ──────────────────────────────────── -->
+  <aside id="sidebar" role="navigation" aria-label="Menu principal">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🔥</div>
+      Achadinhos<span>Pro</span>
+      <span class="sidebar-badge">Admin</span>
+    </div>
+
+    <nav>
+      <div class="nav-section">Principal</div>
+
+      <div class="nav-item active" id="nav-dashboard" onclick="navigateTo('dashboard')" role="button" tabindex="0">
+        <span class="nav-icon">📊</span>
+        Dashboard
+      </div>
+
+      <div class="nav-item" id="nav-products" onclick="navigateTo('products')" role="button" tabindex="0">
+        <span class="nav-icon">📋</span>
+        Produtos
+        <span class="nav-badge" id="products-nav-badge">0</span>
+      </div>
+
+      <div class="nav-section">Gerenciamento</div>
+
+      <div class="nav-item" id="nav-add" onclick="navigateTo('add');resetProductForm()" role="button" tabindex="0">
+        <span class="nav-icon">➕</span>
+        Adicionar Produto
+      </div>
+
+      <div class="nav-section">Sistema</div>
+
+      <div class="nav-item" id="nav-settings" onclick="navigateTo('settings')" role="button" tabindex="0">
+        <span class="nav-icon">⚙️</span>
+        Configurações
+      </div>
+
+      <div class="nav-item" onclick="window.open('../','_blank')" role="button" tabindex="0">
+        <span class="nav-icon">👁️</span>
+        Ver Site
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar" id="user-initial">A</div>
+        <div class="user-info">
+          <div style="font-size:.82rem;font-weight:600">Administrador</div>
+          <div class="user-email" id="user-email">admin@demo.com</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()">
+        🚪 Sair
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Main content ─────────────────────────────── -->
+  <div id="main-content">
+
+    <!-- Topbar -->
+    <div id="admin-topbar">
+      <span class="topbar-title">📊 Dashboard</span>
+      <div class="topbar-actions">
+        <button class="btn-sm ghost" onclick="toggleTheme()" id="theme-toggle" title="Tema">🌙</button>
+        <button class="btn-sm primary" onclick="navigateTo('add');resetProductForm()">
+          ➕ Nova Oferta
+        </button>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════
+         PAGE: DASHBOARD
+    ════════════════════════════════════════════ -->
+    <div class="admin-page active" id="page-dashboard">
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon orange">📦</div>
+          <div class="stat-info">
+            <strong id="dash-total">0</strong>
+            <p>Total de Produtos</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✅</div>
+          <div class="stat-info">
+            <strong id="dash-active">0</strong>
+            <p>Ofertas Ativas</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">✍️</div>
+          <div class="stat-info">
+            <strong id="dash-manual">0</strong>
+            <p>Adicionados Manualmente</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon yellow">👆</div>
+          <div class="stat-info">
+            <strong id="dash-clicks">0</strong>
+            <p>Total de Cliques</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent + Top Clicked -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="panel-card">
+          <div class="panel-hdr">
+            <h3>🕐 Adicionados Recentemente</h3>
+            <div class="panel-actions">
+              <button class="btn-sm ghost" onclick="navigateTo('products')">Ver todos</button>
+            </div>
+          </div>
+          <div class="panel-body" id="recent-products" style="padding:0 20px">
+            <p style="color:var(--c-text-muted);font-size:.85rem;padding:20px 0">Carregando...</p>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-hdr">
+            <h3>🏆 Mais Clicados</h3>
+          </div>
+          <div class="panel-body" id="top-clicked" style="padding:0 20px">
+            <p style="color:var(--c-text-muted);font-size:.85rem;padding:20px 0">Carregando...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="panel-card" style="margin-top:20px">
+        <div class="panel-hdr"><h3>⚡ Ações Rápidas</h3></div>
+        <div class="panel-body" style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn-sm primary" onclick="navigateTo('add');resetProductForm()">
+            ➕ Adicionar Produto
+          </button>
+          <button class="btn-sm ghost" onclick="navigateTo('products')">
+            📋 Ver Todos os Produtos
+          </button>
+          <button class="btn-sm ghost" onclick="window.open('../','_blank')">
+            👁️ Visualizar Site
+          </button>
+          <button class="btn-sm success" onclick="loadAdminProducts()">
+            🔄 Atualizar Dados
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════
+         PAGE: PRODUCTS
+    ════════════════════════════════════════════ -->
+    <div class="admin-page" id="page-products">
+
+      <div class="panel-card">
+        <div class="panel-hdr">
+          <h3>📋 Gerenciar Produtos</h3>
+          <div class="panel-actions">
+            <button class="btn-sm primary" onclick="navigateTo('add');resetProductForm()">
+              ➕ Novo Produto
+            </button>
+          </div>
+        </div>
+
+        <div class="table-controls">
+          <input
+            type="search"
+            class="table-search"
+            placeholder="🔍 Buscar produto..."
+            oninput="handleTableSearch(event)"
+            aria-label="Buscar na tabela"
+          />
+          <button class="btn-sm ghost" onclick="loadAdminProducts()">🔄 Atualizar</button>
+        </div>
+
+        <div class="products-table-wrap">
+          <table class="products-table" aria-label="Lista de produtos">
+            <thead>
+              <tr>
+                <th>Imagem</th>
+                <th>Nome</th>
+                <th>Preço</th>
+                <th>Desconto</th>
+                <th>Tipo</th>
+                <th>Destaque</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody">
+              <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--c-text-muted)">
+                Carregando produtos...
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════
+         PAGE: ADD / EDIT PRODUCT
+    ════════════════════════════════════════════ -->
+    <div class="admin-page" id="page-add">
+
+      <div class="panel-card">
+        <div class="panel-hdr">
+          <h3 id="form-title">➕ Novo Produto</h3>
+          <div class="panel-actions">
+            <button class="btn-sm ghost" onclick="resetProductForm()">🔄 Limpar</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <form id="product-form" onsubmit="handleProductSubmit(event)" novalidate>
+
+            <div class="form-grid">
+              <!-- Nome -->
+              <div class="form-group form-full">
+                <label for="prod-name">Nome do Produto *</label>
+                <input type="text" id="prod-name" placeholder="Ex: iPhone 15 Pro Max 256GB" required />
+              </div>
+
+              <!-- URL produto -->
+              <div class="form-group form-full">
+                <label for="prod-url">URL do Produto *</label>
+                <input type="url" id="prod-url" placeholder="https://loja.com/produto" required />
+              </div>
+
+              <!-- URL imagem -->
+              <div class="form-group form-full">
+                <label for="prod-img">URL da Imagem</label>
+                <div class="img-preview" id="img-preview">
+                  <img id="img-preview-img" src="" alt="Preview" style="display:none" />
+                  <div class="img-preview-placeholder" id="img-preview-placeholder">
+                    🖼️<br>Pré-visualização da imagem
+                  </div>
+                </div>
+                <input type="url" id="prod-img" placeholder="https://exemplo.com/imagem.jpg"
+                       oninput="updateImgPreview()" />
+                <p class="input-hint">Use URLs de imagens diretas (.jpg, .png, .webp)</p>
+              </div>
+
+              <!-- Preços -->
+              <div class="form-group">
+                <label for="prod-price">Preço Atual (R$) *</label>
+                <input type="number" id="prod-price" placeholder="0,00"
+                       step="0.01" min="0" required oninput="updateDiscountPreview()" />
+              </div>
+
+              <div class="form-group">
+                <label for="prod-price-old">Preço Antigo (R$)</label>
+                <input type="number" id="prod-price-old" placeholder="0,00"
+                       step="0.01" min="0" oninput="updateDiscountPreview()" />
+              </div>
+
+              <!-- Discount preview -->
+              <div class="form-full">
+                <p id="discount-preview" style="font-size:.83rem;font-weight:600;min-height:20px"></p>
+              </div>
+
+              <!-- Descrição -->
+              <div class="form-group form-full">
+                <label for="prod-desc">Descrição</label>
+                <textarea id="prod-desc" placeholder="Breve descrição do produto (opcional)..."></textarea>
+              </div>
+
+              <!-- Tag -->
+              <div class="form-group">
+                <label for="prod-tag">Tag / Rótulo</label>
+                <select id="prod-tag">
+                  <option value="">-- Sem tag --</option>
+                  <option value="oferta quente">🔥 Oferta Quente</option>
+                  <option value="imperdível">💥 Imperdível</option>
+                  <option value="promoção relâmpago">⚡ Promoção Relâmpago</option>
+                  <option value="frete grátis">🚀 Frete Grátis</option>
+                  <option value="exclusivo">⭐ Exclusivo</option>
+                  <option value="última unidade">⏰ Última Unidade</option>
+                  <option value="Black Friday">🖤 Black Friday</option>
+                </select>
+              </div>
+
+              <!-- Switches -->
+              <div class="form-group">
+                <div class="toggle-group">
+                  <span class="toggle-label">⭐ Marcar como Destaque</span>
+                  <label class="toggle">
+                    <input type="checkbox" id="prod-featured" />
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="toggle-group">
+                  <span class="toggle-label">⏰ Oferta Expirada</span>
+                  <label class="toggle">
+                    <input type="checkbox" id="prod-expired" />
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit -->
+            <div style="display:flex;gap:12px;margin-top:8px">
+              <button type="submit" class="btn-primary" id="submit-btn">
+                ➕ Adicionar Produto
+              </button>
+              <button type="button" class="btn-sm ghost"
+                      style="padding:12px 20px;border-radius:8px"
+                      onclick="navigateTo('products')">
+                Cancelar
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════
+         PAGE: SETTINGS
+    ════════════════════════════════════════════ -->
+    <div class="admin-page" id="page-settings">
+
+      <div class="panel-card">
+        <div class="panel-hdr"><h3>⚙️ Configurações do Sistema</h3></div>
+        <div class="panel-body">
+
+          <!-- Supabase config info -->
+          <div style="background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2);border-radius:12px;padding:20px;margin-bottom:20px">
+            <h4 style="font-family:var(--font-display);margin-bottom:8px">🗄️ Configuração do Supabase</h4>
+            <p style="font-size:.85rem;color:var(--c-text-muted);margin-bottom:12px">
+              Para persistência real dos dados, configure suas credenciais no arquivo <code style="background:var(--c-surface2);padding:2px 6px;border-radius:4px">js/api.js</code>
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a href="https://supabase.com" target="_blank" class="btn-sm primary" style="text-decoration:none">
+                🚀 Criar Projeto Supabase
+              </a>
+              <a href="https://supabase.com/docs" target="_blank" class="btn-sm ghost" style="text-decoration:none">
+                📚 Documentação
+              </a>
+            </div>
+          </div>
+
+          <!-- SQL Schema -->
+          <div class="panel-card" style="margin:0">
+            <div class="panel-hdr"><h3>📋 Schema SQL (execute no Supabase)</h3></div>
+            <div class="panel-body">
+              <pre style="background:var(--c-surface2);border:1px solid var(--c-border);border-radius:10px;padding:16px;font-size:.78rem;overflow-x:auto;line-height:1.6;color:#a8b4c8">-- Tabela principal de produtos
+CREATE TABLE products (
+  id                  UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  name                TEXT NOT NULL,
+  image_url           TEXT,
+  product_url         TEXT,
+  price_current       NUMERIC(10,2) NOT NULL,
+  price_old           NUMERIC(10,2),
+  discount_percentage NUMERIC(5,2),
+  description         TEXT,
+  tag                 TEXT,
+  is_manual           BOOLEAN DEFAULT false,
+  is_featured         BOOLEAN DEFAULT false,
+  is_expired          BOOLEAN DEFAULT false,
+  click_count         INTEGER DEFAULT 0,
+  created_at          TIMESTAMPTZ DEFAULT now(),
+  updated_at          TIMESTAMPTZ DEFAULT now()
+);
+
+-- Índices para performance
+CREATE INDEX idx_products_featured ON products(is_featured);
+CREATE INDEX idx_products_created  ON products(created_at DESC);
+CREATE INDEX idx_products_discount ON products(discount_percentage DESC);
+
+-- Função para incrementar cliques
+CREATE OR REPLACE FUNCTION increment_click(product_id UUID)
+RETURNS void AS $$
+  UPDATE products SET click_count = click_count + 1
+  WHERE id = product_id;
+$$ LANGUAGE sql;
+
+-- RLS: permite leitura pública, escrita apenas autenticada
+ALTER TABLE products ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Leitura pública"
+  ON products FOR SELECT USING (true);
+
+CREATE POLICY "Escrita autenticada"
+  ON products FOR ALL
+  USING (auth.role() = 'authenticated')
+  WITH CHECK (auth.role() = 'authenticated');</pre>
+            </div>
+          </div>
+
+          <!-- Theme toggle in settings -->
+          <div style="margin-top:20px">
+            <h4 style="font-family:var(--font-display);margin-bottom:12px">🎨 Aparência</h4>
+            <div class="toggle-group" style="max-width:300px">
+              <span class="toggle-label">Modo Escuro</span>
+              <label class="toggle">
+                <input type="checkbox" id="settings-dark" onchange="toggleTheme()"
+                       checked />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /admin-app -->
+
+<!-- ── Delete confirmation modal ──────────────────────────────── -->
+<div id="confirm-modal" class="confirm-modal" role="dialog" aria-modal="true">
+  <div class="confirm-box">
+    <div class="confirm-icon">🗑️</div>
+    <h3>Excluir Produto?</h3>
+    <p>Esta ação não pode ser desfeita. O produto será permanentemente removido.</p>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="closeConfirmModal()">Cancelar</button>
+      <button class="confirm-delete" id="confirm-delete-btn" onclick="executeDelete()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ──────────────────────────────────────────────────── -->
+<div id="admin-toast" class="admin-toast" role="status" aria-live="polite"></div>
+
+<!-- ── Scripts ───────────────────────────────────────────────── -->
+<script src="../js/api.js"></script>
+<script src="../js/admin.js"></script>
+
+</body>
+</html>
